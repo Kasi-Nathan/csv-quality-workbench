@@ -4,7 +4,8 @@ import io
 from fastapi import FastAPI, Form, HTTPException, UploadFile
 
 from checker import analyze_csv
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="CSV Quality Workbench")
 MAX_FILE_SIZE = 5 * 1024 * 1024
@@ -44,3 +45,11 @@ def analyze_upload(
         raise HTTPException(status_code=400, detail=str(error))
 
     return report
+FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
+
+if FRONTEND_DIST.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=str(FRONTEND_DIST), html=True),
+        name="frontend",
+    )
